@@ -6,23 +6,25 @@ permissions:
   contents: write
 jobs:
   add_milestone:
-    runs-on: ubuntu-latest
-    if: ${{ github.repository == 'dotnet/roslyn-analyzers' && github.event.pull_request.user.login == 'dotnet-bot' && startsWith(github.event.pull_request.title, 'Localized file check-in') }}
+    runs-on: puzl-ubuntu-latest
+    if: ${{ github.repository == 'dotnet/roslyn-analyzers' && 
+      github.event.pull_request.user.login == 'dotnet-bot' && 
+      startsWith(github.event.pull_request.title, 'Localized file check-in') }}
     steps:
-    - name: Enable pull request auto-merge
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        PULL_REQUEST_ID: ${{ github.event.pull_request.node_id }}
-      run: |
-        gh api graphql -f query='
-          mutation($pull: ID!) {
-            enablePullRequestAutoMerge(input: {pullRequestId: $pull}) {
-              pullRequest {
-                id
-                number
-                autoMergeRequest {
-                  mergeMethod
+      - name: Enable pull request auto-merge
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PULL_REQUEST_ID: ${{ github.event.pull_request.node_id }}
+        run: |
+          gh api graphql -f query='
+            mutation($pull: ID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $pull}) {
+                pullRequest {
+                  id
+                  number
+                  autoMergeRequest {
+                    mergeMethod
+                  }
                 }
               }
-            }
-          }' -f pull=$PULL_REQUEST_ID
+            }' -f pull=$PULL_REQUEST_ID
